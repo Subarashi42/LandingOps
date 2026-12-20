@@ -4,7 +4,7 @@ Browser landing simulator for damaged aircraft, with an aerodynamics lab. Five r
 concept aircraft, a night hangar bay and a daylight military airfield, a landing analyzer with simplified
 but real flight physics, a predicted landing path, six camera views with a per-aircraft cockpit HUD, and a
 flow lab whose streamlines follow each aircraft's actual geometry.
-Simulation only: simplified physics with approximate public aircraft figures. Not for real operations.
+Simulation only: simplified physics with approximate public aircraft figures.
 
 ## Run
 ```bash
