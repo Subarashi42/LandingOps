@@ -119,8 +119,8 @@ export const liveryTex = (lv, kind) => once('lv' + lv.text + kind, () => {
   x.filter = 'none'; x.globalAlpha = 1;
   for (let i = 0; i < 70; i++) { x.fillStyle = `rgba(${r() < .5 ? '0,0,0' : '255,255,255'},${(r() * .02).toFixed(3)})`; x.fillRect(r() * 1024, r() * 512, 2 + r() * 3, 10 + r() * 30); }
   if (kind === 'fuselage') {
-    for (const [px, rot] of [[256, -Math.PI / 2], [768, Math.PI / 2]]) {
-      x.save(); x.translate(px, 330); x.rotate(rot); x.textAlign = 'center';
+    for (const [px, d] of [[256, 1], [768, -1]]) {                     // upright and readable from each side
+      x.save(); x.transform(0, d, d, 0, px, 330); x.textAlign = 'center';
       x.fillStyle = 'rgba(40,46,50,.55)'; x.font = '600 44px "IBM Plex Mono", monospace'; x.fillText(lv.text, 0, 0);
       x.font = '26px "IBM Plex Mono", monospace'; x.fillText(lv.tag, 0, 32);
       x.strokeStyle = 'rgba(40,46,50,.5)'; x.lineWidth = 4; x.beginPath(); x.arc(0, -180, 20, 0, 7); x.stroke();

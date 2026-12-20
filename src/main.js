@@ -402,7 +402,7 @@ function cockpitHUD(p, cv, cam, w, h) {
     const pos = model.group.position, d = Math.hypot(pos.x + 30, pos.z + RUNWAY.aim), e = Math.atan2(pos.y - .8, d) / D2R;
     papi = 'PAPI ' + [3.5, 3.17, 2.83, 2.5].map(a => (e > a ? 'W' : 'R')).join('');
   }
-  drawHUD(cv, { type, ppd, behind, cx: (proj.x * .5 + .5) * w, cy: (-proj.y * .5 + .5) * h, ias: p.v / KT, alt: p.alt, vs: p.vs, pitch: p.pitch, bank: p.bank,
+  drawHUD(cv, { type, compact: cv !== $('hud2d'), ppd, behind, cx: (proj.x * .5 + .5) * w, cy: (-proj.y * .5 + .5) * h, ias: p.v / KT, alt: p.alt, vs: p.vs, pitch: p.pitch, bank: p.bank,
     heading: (runway ? 270 : 0) - p.heading, aoa: p.alt > .3 ? p.pitch + gam : p.pitch, drift: -(p.crab || 0), glide: A.glide, phase: p.phase, runway, papi, vertical: A.mode === 'VERTICAL' });
 }
 // Picture-in-picture: the real cockpit and outside world, through the second camera.
@@ -443,7 +443,13 @@ function frame(ms) {
     const shown = rig.mode === 'COCKPIT' || pipOn();
     if (shown || lastDraw < 0) { model.cockpit.draw(instrumentState(p), ms, lastDraw < 0 ? 0 : quality === 'LOW' ? 160 : 80); lastDraw = ms; }
     if (shown && dt > 0) { model.cockpit.controls(dt, (p.pitch - roll0.pitch) / Math.max(dt, 1 / 120), p.bank); roll0.pitch = p.pitch; }
-    for (const o of pathG.children) if (o.userData.approach) o.visible = rig.mode !== 'CHASE';   // the chase camera sits on the glide path
+    for (const o of pathG.children) {
+      if (o.userData.approach) o.visible = rig.mode !== 'CHASE';   // the chase camera sits on the glide path
+      else if (o.userData.ghost) {                                   // the stop-point ghost fades out as the aircraft arrives on it
+        const k = Math.min(1, Math.max(0, (o.position.distanceTo(model.group.position) - type.length * .3) / type.length));
+        o.visible = k > .02; o.traverse(m => { if (m.isMesh) m.material.opacity = .1 * k; });
+      }
+    }
     if (ms - lastUI > 50) {
       lastUI = ms; hud(p);
       if (panels) drawMap($('map'), S, type, A, path, p);
@@ -453,7 +459,7 @@ function frame(ms) {
   }
   const ppu = renderer.domElement.height / (2 * Math.tan(camera.fov * D2R / 2));
   smoke.update(dt, ppu); sparks.update(dt, ppu); wash.update(dt, ppu);
-  interior.enabled = rig.inside && !lab;
+  interior.enabled = rig.inside && !lab; finish.uniforms.uCA.value = interior.enabled ? .0003 : .0012;
   composer.render();
   if (p && pipOn()) renderPip(p);
   frames++; if (ms - fpsT > 1000) { $('fps').textContent = `${frames} fps`; frames = 0; fpsT = ms; }

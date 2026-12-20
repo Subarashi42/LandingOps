@@ -250,7 +250,7 @@ export function buildPath(g, path, A, type, model, gear) {
     if (a.length < 2) return;
     const r = .1 * Math.max(.8, Math.min(2.2, type.span / 11));
     const m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(a), a.length * 3, r, 8), new THREE.MeshBasicMaterial({ color: glow(color, 1.1), transparent: true, opacity: op, depthWrite: false, toneMapped: false }));
-    m.userData.approach = from === 0; if (from === 0) m.layers.set(LAYER.OUTSIDE); g.add(m);   // the pilot sits on this line
+    m.userData.approach = from === 0; m.layers.set(LAYER.OUTSIDE); g.add(m);   // the pilot sits on this line: the floor ribbon guides the cockpit view
   };
   tube(0, ev.td, CY, .45); tube(ev.td, ev.stop, ev.impact ? OR : WH, .8);
   const ribbon = (from, to, color, op) => {
@@ -262,7 +262,7 @@ export function buildPath(g, path, A, type, model, gear) {
   };
   ribbon(0, ev.td, CY, .03); ribbon(ev.td, ev.stop, ev.impact ? OR : WH, .045);
   const d = []; for (let i = 0; i < ev.td; i += 6) if (S[i].alt > 1) d.push(pts[i].x, pts[i].y, pts[i].z, pts[i].x, .07, pts[i].z);
-  if (d.length) { const ln = new THREE.BufferGeometry(); ln.setAttribute('position', new THREE.Float32BufferAttribute(d, 3)); g.add(new THREE.LineSegments(ln, new THREE.LineBasicMaterial({ color: 0x2a8f98 }))); }
+  if (d.length) { const ln = new THREE.BufferGeometry(); ln.setAttribute('position', new THREE.Float32BufferAttribute(d, 3)); const dl = new THREE.LineSegments(ln, new THREE.LineBasicMaterial({ color: 0x2a8f98 })); dl.layers.set(LAYER.OUTSIDE); dl.userData.approach = true; g.add(dl); }   // hang from the glide path: not drawn from the seat
   const ring = (i, c) => {
     const m = new THREE.Mesh(new THREE.RingGeometry(type.span * .16, type.span * .18, 48), new THREE.MeshBasicMaterial({ color: glow(c, 1.2), side: THREE.DoubleSide, toneMapped: false }));
     m.rotation.x = -Math.PI / 2; m.position.set(S[i].x, .12, Z(S[i].s)); g.add(m);
@@ -273,5 +273,5 @@ export function buildPath(g, path, A, type, model, gear) {
     b.position.set(S[ev.stop].x, 15, Z(S[ev.stop].s)); g.add(b);
   }
   const gh = ghostOf(model, ev.impact ? OR : CY), e = S[ev.stop];
-  gh.position.set(e.x, e.alt + ride, Z(e.s)); gh.rotation.y = -e.heading * Math.PI / 180; g.add(gh);
+  gh.position.set(e.x, e.alt + ride, Z(e.s)); gh.rotation.y = -e.heading * Math.PI / 180; gh.userData.ghost = true; g.add(gh);
 }

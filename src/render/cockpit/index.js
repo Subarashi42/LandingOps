@@ -11,9 +11,10 @@ const shared = {};
 const base = () => (shared.m ||= {
   matte: std({ roughness: .82, metalness: .05 }), liner: std({ roughness: .9 }, .7), fabric: std({ roughness: 1 }, .5), gloss: std({ roughness: .42 }, .8), metal: std({ roughness: .38, metalness: .85 }, 1),
   mirror: std({ roughness: .06, metalness: 1 }, 1.2), lamp: new THREE.MeshBasicMaterial({ vertexColors: true }),
-  glass: new THREE.MeshPhysicalMaterial({ color: 0xbfffe0, roughness: .04, metalness: 0, transparent: true, opacity: .1, side: THREE.DoubleSide, depthWrite: false, envMapIntensity: 1.4, specularIntensity: 1 }),
+  glass: new THREE.MeshPhysicalMaterial({ color: 0xbfffe0, roughness: .04, metalness: 0, transparent: true, opacity: .1, side: THREE.DoubleSide, depthWrite: false, envMapIntensity: .35, specularIntensity: .6 }),   // coated combiner: no glare off hangar lamps
 });
 
+const ENV = { matte: .85, liner: .75, fabric: .5, gloss: .8, metal: 1, plate: .85 };   // open sky fills the cockpit; the night hangar does not
 const cache = new Map();
 export function cockpitFor(type, lite = false) {
   if (cache.has(type.id)) return cache.get(type.id);
@@ -28,7 +29,7 @@ export function cockpitFor(type, lite = false) {
   pilot.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; o.layers.set(LAYER.OUTSIDE); } });
   let px = 0, pz = 0;
   const api = { group, pilot, layout: r.layout, inst: r.inst, tris: () => { let n = 0; group.traverse(o => { if (o.isMesh) n += o.geometry.index.count / 3; }); return n; },
-    setDay(day) { screen.emissiveIntensity = day ? 2.1 : .95; plate.emissiveIntensity = day ? 0 : .55; },
+    setDay(day) { for (const k of ['matte', 'liner', 'fabric', 'gloss', 'metal', 'plate']) mats[k].envMapIntensity = ENV[k] * (day ? 1.7 : 1); mats.glass.envMapIntensity = day ? .35 : .04; screen.emissiveIntensity = day ? 2.1 : .95; plate.emissiveIntensity = day ? 0 : .55; },
     draw: (s, now, every) => r.inst.draw(s, now, every),
     controls(dt, pitchRate, roll) { if (!r.stick.origin || r.stick.yokes) return; const k = 1 - Math.exp(-dt * 8); px += (THREE.MathUtils.clamp(pitchRate * .02, -.12, .12) - px) * k; pz += (THREE.MathUtils.clamp(-roll * .03, -.14, .14) - pz) * k; stick.rotation.set(px, 0, pz); } };
   cache.set(type.id, api); return api;

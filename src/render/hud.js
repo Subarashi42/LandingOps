@@ -10,20 +10,20 @@ export function drawHUD(cv, d) {
   if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
   const x = cv.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, w, h);
   if (!d || d.behind) return;
-  const t = d.type, col = t.model.cockpit.hud, hmd = t.id === 'f35', ppd = d.ppd, cx = d.cx, cy = d.cy, R = Math.max(ppd * 10.5, h * .17), k = Math.max(.6, Math.min(1.7, R / 127)), c0 = cy + ppd * 3.5;   // c0: centre of the glass
+  const t = d.type, col = t.model.cockpit.hud, hmd = t.id === 'f35', ppd = d.ppd, cx = d.cx, cy = d.cy, R = Math.max(ppd * 10.5, h * (d.compact ? .2 : .17)), k = Math.max(d.compact ? .68 : .6, Math.min(1.7, R / 127)), c0 = cy + ppd * 3.5;   // c0: centre of the glass
   x.strokeStyle = col; x.fillStyle = col; x.lineWidth = (hmd ? 1.2 : 1.6) * Math.max(.75, k); x.font = `${hmd ? 500 : 600} ${(13 * k).toFixed(1)}px "IBM Plex Mono", monospace`; x.textBaseline = 'middle';
   x.shadowColor = col; x.shadowBlur = hmd ? 2 : 4;
   // pitch ladder (rotates with bank)
-  x.save(); x.beginPath(); x.rect(cx - R * .98, c0 - R * .9, R * 1.96, R * 1.86); x.clip();
+  x.save(); x.beginPath(); x.rect(cx - R * .98, c0 - R * .9, R * 1.96, R * 1.68); x.clip();
   x.translate(cx, cy); x.rotate(-d.bank * Math.PI / 180);
   for (let p = -20; p <= 20; p += 5) {
     const y = (d.pitch - p) * ppd; if (Math.abs(y) > R * 2) continue;
-    const half = p === 0 ? R * .95 : R * .3, gap = p === 0 ? R * .14 : R * .12;
+    const half = p === 0 ? R * .56 : R * .3, gap = p === 0 ? R * .14 : R * .12;
     x.setLineDash(p < 0 ? [7 * k, 5 * k] : []);
     x.beginPath(); x.moveTo(-half, y); x.lineTo(-gap, y); x.moveTo(gap, y); x.lineTo(half, y);
     if (p) { x.moveTo(-half, y); x.lineTo(-half, y + (p > 0 ? 6 : -6) * k); x.moveTo(half, y); x.lineTo(half, y + (p > 0 ? 6 : -6) * k); }
     x.stroke(); x.setLineDash([]);
-    if (p) { x.textAlign = 'right'; x.fillText(Math.abs(p), -half - 5 * k, y); x.textAlign = 'left'; x.fillText(Math.abs(p), half + 5 * k, y); }
+    if (p && !d.compact) { x.textAlign = 'right'; x.fillText(Math.abs(p), -half - 5 * k, y); x.textAlign = 'left'; x.fillText(Math.abs(p), half + 5 * k, y); }
   }
   // glide-slope reference line at the aircraft's own approach angle
   const gy = (d.pitch + d.glide) * ppd; x.setLineDash([2, 5]); x.beginPath(); x.moveTo(-R * .5, gy); x.lineTo(R * .5, gy); x.stroke(); x.setLineDash([]);
@@ -42,6 +42,7 @@ export function drawHUD(cv, d) {
   const bw = 27 * k, bh = 10.5 * k, xl = cx - R * .84, xr = cx + R * .84, yb = c0 - R * .24, ln = 15.5 * k;
   const box = (bx, txt) => { x.strokeRect(bx - bw, yb - bh, bw * 2, bh * 2); x.textAlign = 'right'; x.fillText(txt, bx + bw - 4 * k, yb + .5); };
   box(xl, `${Math.round(d.ias)}`); box(xr, `${Math.round(d.alt * FT)}`);
+  if (d.compact) { x.shadowBlur = 0; return; }                              // picture-in-picture: the essentials, legible at size
   x.textAlign = 'right'; x.fillText(`${Math.round(d.vs * FT * 6) * 10}`, xr + bw - 4 * k, yb + bh + ln * .8); x.fillText(d.alt < 600 / FT ? 'R' : 'B', xr - bw - 4 * k, yb);
   x.textAlign = 'left'; x.fillText(`α ${d.aoa.toFixed(1)}`, xl - bw, yb + bh + ln * .8); x.fillText('G 1.0', xl - bw, yb + bh + ln * 1.8);
   x.fillText(`M ${(d.ias * .5144 / 340).toFixed(2)}`, xl - bw, yb + bh + ln * 2.8);

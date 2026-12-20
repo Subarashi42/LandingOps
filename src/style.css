@@ -143,7 +143,8 @@ body.nopanels #hud,body.nopanels #bottom{left:var(--gap)}body.nopanels #bottom{r
 #loading.done{opacity:0;pointer-events:none}
 
 @media(max-width:1280px){:root{--pw:280px;--pr:300px}.tile{min-width:84px}#hud .tile:nth-child(5){display:none}}
-@media(max-width:1060px){#chipType,.sel{display:none}}
+@media(max-width:1380px){#chipType{display:none}#top{gap:14px}}
+@media(max-width:1060px){.sel{display:none}}
 @media(max-width:900px){
   html,body{overflow:auto;height:auto}
   #gl{position:sticky;top:0;height:56vh;z-index:0}
@@ -152,6 +153,7 @@ body.nopanels #hud,body.nopanels #bottom{left:var(--gap)}body.nopanels #bottom{r
   #top{flex-wrap:wrap;padding:10px 12px;gap:10px}.status{flex-basis:100%;order:3}#povbar{align-self:stretch;overflow-x:auto}.panel{overflow:visible}
   #hud{flex-wrap:wrap}#hud .tile{flex:1}#bottom{flex-wrap:wrap}.tl{min-height:56px;flex-basis:100%;order:-1}
   body.nopanels .panel{display:none}
+  .tools{flex-wrap:wrap}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
@@ -173,7 +175,7 @@ body.cockpit #hud2d{display:block}
 li.info{background:rgba(79,216,230,.07)}li.info::before{background:var(--acc)}
 
 /* v0.7 cockpit viewport: a framed window onto the WebGL canvas (the picture itself is rendered by view.js) */
-#pip{position:fixed;right:calc(var(--pr) + var(--gap) * 2);bottom:calc(var(--gap) * 3 + 76px + 62px);width:clamp(268px,25vw,440px);border-radius:var(--r);border:1px solid var(--line2);box-shadow:0 18px 48px -12px rgba(0,0,0,.6);overflow:hidden;transition:right .25s}
+#pip{position:fixed;right:calc(var(--pr) + var(--gap) * 2);top:calc(var(--top) + var(--gap) * 3 + 38px);width:clamp(268px,25vw,440px);border-radius:var(--r);border:1px solid var(--line2);box-shadow:0 18px 48px -12px rgba(0,0,0,.6);overflow:hidden;transition:right .25s}
 #pip[hidden]{display:none}
 #pip header{display:flex;align-items:center;gap:8px;height:30px;padding:0 5px 0 12px;background:#0a1114;border-bottom:1px solid var(--line);font-size:12px}
 .pip-t{font-weight:600}.pip-n{color:var(--dim);flex:1}
@@ -183,10 +185,13 @@ li.info{background:rgba(79,216,230,.07)}li.info::before{background:var(--acc)}
 #pipView{position:relative;aspect-ratio:16/10;cursor:grab;touch-action:none}#pipView:active{cursor:grabbing}
 #pipHud{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 body.nopanels #pip{right:var(--gap)}
-#ckbar{position:absolute;top:calc(var(--top) + var(--gap) * 2 + 46px);left:50%;transform:translateX(-50%);display:none;align-items:center;gap:12px;height:38px;padding:0 5px 0 14px;font-size:12px;color:var(--ink2);white-space:nowrap}
+#ckbar{position:absolute;top:calc(var(--top) + var(--gap) * 2);right:var(--gap);display:none;align-items:center;gap:12px;height:38px;padding:0 5px 0 14px;font-size:12px;color:var(--ink2);white-space:nowrap}
 body.cockpit #ckbar{display:flex}
-#ckbar b{font-weight:600;color:var(--ink)}#ckbar i{font-style:normal;color:var(--dim)}
+#ckbar b{font-weight:600;color:var(--ink)}
 #ckbar button{height:28px;padding:0 11px;border-radius:7px;border:1px solid var(--line);background:var(--well);font-size:12px;cursor:pointer}
 #ckbar button:hover{border-color:var(--line2)}#ckbar button + button{margin-left:-6px}
 kbd{font:500 10px "IBM Plex Mono",monospace;color:var(--dim)}
 body.cockpit #hud{gap:6px}body.cockpit .tile{padding:5px 11px 6px;min-width:0}body.cockpit .tile small{font-size:10px}body.cockpit .tile b{font-size:15px}
+@media(max-width:1240px){#ckbar span{display:none}#ckbar{padding-left:5px}}
+@media(min-width:1301px){body.nopanels #pip{top:calc(var(--top) + var(--gap) * 2)}}
+@media(max-width:900px){#pip,body.nopanels #pip{position:absolute;top:10px;right:10px;width:min(48vw,320px);z-index:2}#ckbar{position:fixed;top:10px;right:10px;z-index:2}}   /* stacked layout: pin both to the picture */

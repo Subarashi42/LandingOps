@@ -83,7 +83,7 @@ export const LAYOUTS = {
     hood2: { z0: -.68, w: .34, crown: .05, y: -.27 },
     screens: [['pfd', -.155, .12, .19, .155, 4], ['nd', .155, .12, .19, .155, 4], ['rotor', 0, .335, .13, .11, 3], ['caution', 0, .03, .09, .032, 0]],
     gauges: [['adi', 0, .095, .056], ['rrpm', 0, .16, .05], ['fuel', 0, .218, .05]], gear: [-.315, .16], ctl: [['r', -.1, .28, 'NACELLE'], ['t', .1, .28, 'ROTOR BRK'], ['b', -.11, .025, 'FIRE L'], ['b', .11, .025, 'FIRE R']], label: [],
-    hud: { w: .26, h: .36, style: 'posts' }, throttle: { n: 1, style: 'lever' }, stick: 'cyclic',
+    hud: { w: .27, h: .42, style: 'posts' }, throttle: { n: 1, style: 'lever' }, stick: 'cyclic',
     left: ['ENGINES|g ENG 1,g ENG 2,t XMSN', 'NACELLE|r MODE,g MANUAL', 'FUEL|t MAIN,t AUX,t XFER', 'LIGHTS|t LDG,t SEARCH,k FORM', 'COMM|k 1,k 2,r MODE'],
     right: ['ELEC|t BATT,t GEN 1,t GEN 2', 'HEATER|k TEMP,t FAN', 'INT LIGHTS|k PANEL,k FLOOD', 'HOIST|g ARM,t REEL', 'ICE|t ROTOR,t W/SHLD'],
   },

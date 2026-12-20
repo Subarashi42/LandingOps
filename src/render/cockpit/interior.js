@@ -104,7 +104,7 @@ function seat(K, o) {
     const hy = L / 2 - .1; K.add('matte', box(o.kind === 'mb' ? .3 : .26, .2, .085, .022), o.kind === 'mb' ? '#2a2e30' : DK, [0, hy, .02]); K.add('fabric', box(.19, .13, .035, .015), '#1e2122', [0, hy - .01, -.028]);
     if (o.kind === 'mb') for (const s of [1, -1]) K.add('metal', cyl(.028, .028, .3, 14), '#3d4447', [s * .155, hy - .03, .06]);
     else if (o.kind === 'aces') for (const s of [1, -1]) { K.add('metal', cyl(.011, .011, .16, 10), STEEL, [s * .15, hy + .02, .01]); K.add('metal', cyl(.016, .016, .03, 10), BLK, [s * .15, hy + .105, .01]); }
-    for (const s of [1, -1]) { K.tube('fabric', STRAP, [[s * .075, hy - .09, -.012], [s * .095, hy - .2, -.042], [s * .1, -.08, -.034], [s * .085, -.3, -.04]], .011, 20, 5); K.add('metal', box(.04, .03, .012, .003), STEEL, [s * .098, -.02, -.045]); }
+    for (const s of [1, -1]) { K.tube('fabric', STRAP, [[s * .07, hy - .03, .03], [s * .078, hy - .1, -.02], [s * .095, hy - .2, -.042], [s * .1, -.08, -.034], [s * .085, -.3, -.04]], .011, 20, 5); K.add('metal', box(.04, .03, .012, .003), STEEL, [s * .098, -.02, -.045]); }
   });
   K.at([0, hipY, hz - .22], [.1, 0, 0], () => { K.add('matte', box(W, .1, .46, .015), DK, [0, -.06, 0]); K.add('fabric', box(.37, .055, .43, .025), col, [0, .005, 0]); for (const z of [-.12, .04]) K.add('fabric', box(.372, .057, .004, 0), '#25281f', [0, .005, z]); for (const s of [1, -1]) { K.add('matte', box(.04, .13, .44, .012), MID, [s * .215, -.005, .01]); K.add('fabric', box(.045, .006, .24, .002), STRAP, [s * .1, .036, .06], [0, s * .5, 0]); } K.add('metal', box(.05, .014, .045, .004), STEEL, [0, .04, .0]); });
   const striped = (x, y, z, r, rot) => { const n = 20; for (let i = 0; i < n; i++) { const t = new THREE.TorusGeometry(r, .0075, 6, 3, Math.PI * 2 / n); t.rotateZ(i / n * Math.PI * 2); K.add('gloss', t, i % 2 ? YEL : '#101112', [x, y, z], rot, [1, 1.25, 1]); } };
@@ -121,7 +121,7 @@ function combiner(K, o, y0, z0, dirY = 1) {                                // HU
     if (style === 'wide') { K.add('gloss', box(w + .006, .012, .012, .003), BLK, [0, 0, 0]); K.tube('gloss', BLK, [[-hw, 0, 0], [-hw, h * .5 * dirY, 0], [-hw + .002, (h - r) * dirY, 0], [-hw + r * .6, (h - r * .18) * dirY, 0], [0, h * dirY, 0], [hw - r * .6, (h - r * .18) * dirY, 0], [hw - .002, (h - r) * dirY, 0], [hw, h * .5 * dirY, 0], [hw, 0, 0]], .0022, 80, 5); }
     else for (const s of [1, -1]) { K.add('gloss', box(.007, h, .022, .002), BLK, [s * (hw + .003), h / 2 * dirY, -.004]); if (style === 'frame') K.add('gloss', box(w, .005, .012, .001), BLK, [0, (s > 0 ? h : 0) * dirY, 0]); }
   });
-  if (dirY > 0) { K.add('matte', box(w * .78, .06, .2, .012), '#1c1f20', [0, y0 - .028, z0 - .07]); K.add('gloss', cyl(.052, .056, .012, 28), '#0a1216', [0, y0 + .003, z0 - .035]); K.add('gloss', cyl(.04, .04, .004, 28), '#123a33', [0, y0 + .0095, z0 - .035]); if (style !== 'wide') for (const s of [1, -1]) K.rod('gloss', BLK, [s * (hw + .002), y0 - .03, z0 - .13], [s * (hw + .002), y0 + h * .62, z0 + h * .28], .005, 8); }
+  if (dirY > 0) { K.add('matte', box(w * .74, .045, .2, .012), '#1c1f20', [0, y0 - .02, z0 - .1]); K.add('gloss', cyl(.052, .056, .012, 28), '#0a1216', [0, y0 + .003, z0 - .035]); K.add('gloss', cyl(.04, .04, .004, 28), '#123a33', [0, y0 + .0095, z0 - .035]); if (style !== 'wide') for (const s of [1, -1]) K.rod('gloss', BLK, [s * (hw + .002), y0 - .03, z0 - .13], [s * (hw + .002), y0 + h * .62, z0 + h * .28], .005, 8); }
 }
 
 const gearHandle = (K, x, y, bad) => { K.add('matte', box(.034, .1, .006, .002), DK, [x, y, .003]); K.add('metal', box(.008, .014, .05, .002), STEEL, [x, y - .028, .028]); K.add('lamp', cyl(.0165, .0165, .016, 20), bad ? '#ff3020' : '#6d1a14', [x, y - .028, .056], [0, 0, H]); };
@@ -139,7 +139,7 @@ function tub(K, type, e, L) {
   }
   for (const s of [1, -1]) {
     K.add('matte', grid(rows.map(r => r.map(([x, y, z]) => [s * x, y, z])), s < 0), L.paint); K.add('matte', grid(cap.map(r => r.map(([x, y, z]) => [s * x, y, z])), s < 0), '#2a2e30');
-    for (let i = 4; i < rows.length - 3; i += 5) { const a = rows[i].slice(2, 13); K.tube('matte', L.paint, a.map(([x, y, z]) => [s * (x - .004), y, z]), .011, 20, 5); }   // frames
+    for (let i = 4; i < rows.length - 3; i += 5) { const a = rows[i].slice(2, 14).map(([x, y, z]) => [s * (x + .003), y, z]); K.tube('matte', L.paint, a, .0105, 20, 8); K.add('matte', ball(.0105, 10), L.paint, a[0]); }   // frames
   }
   const fl = rows.map(r => r[14]); K.add('matte', grid(fl.map(([x, y, z]) => [[-x, y, z], [x, y, z]])), '#2b3032');
   for (const r of [rows[0], rows[rows.length - 1]]) K.add('matte', grid(r.map(([x, y, z]) => [[-x, y, z], [x, y, z]]), r === rows[0]), '#1b1e20');
@@ -220,7 +220,7 @@ function fighter(type, L, lite) {
     const z = -L.bows[0].dz + .02, s = sillAt(m, e.z - z), yt = s.c.y + s.c.h - e.y; const mir = (x, y, rz) => { K.add('gloss', box(.1, .038, .01, .005), BLK, [x, y, z + .03], [.2, x * -1.2, rz]); K.add('mirror', box(.09, .03, .003, .002), '#cfd6d8', [x, y, z + .036], [.2, x * -1.2, rz]); };
     const at = k => [s.c.w * Math.sin(k) * .84, s.c.y + s.c.h * Math.cos(k) * .86 - e.y, -k * .8]; if (L.mirrors) for (const k of L.mirrors === 'bow3' ? [-.75, 0, .75] : [-.62, .62]) mir(...at(k));
     K.add('gloss', ball(.02, 16), BLK, [.06, yt - .065 - (L.mirrors === 'bow3' ? .012 : 0), z + .025]); K.add('lamp', cyl(.0135, .0135, .002, 16), '#5f7f70', [.06, yt - .065 - (L.mirrors === 'bow3' ? .012 : 0), z + .045], [H, 0, 0]);
-    for (const q of [1, -1]) { const [x, y] = at(q * 1.2); K.add('metal', box(.018, .06, .025, .004), STEEL, [x, y, z + .02], [0, 0, -q * .9]); }
+    for (const q of [1, -1]) { const [x, y] = at(q * 1.2); K.rod('gloss', MID, [x - q * .004, y + .022, z + .018], [x + q * .006, y - .022, z + .018], .0055, 10); }
   }
   return finish(type, K, St, P, screens, lite, { layout: L });
 }
@@ -237,18 +237,18 @@ function flightDeck(type, L, lite) {
     const bh = Array.from({ length: 49 }, (_, j) => { const f = fusAt(m, e.z - zAft), [x, y] = fusPoint({ ...f, hw: f.hw - .06, hh: f.hh - .06 }, j / 48 * 2 * Math.PI); return toP([x, y, e.z - zAft]); }); K.add('liner', grid([bh, bh.map(() => [X0, 0, zAft])]), '#59625f'); K.add('matte', box(.7, 1.75, .03, .01), '#4d5654', [X0, fl + .9, zAft - .03]); K.add('metal', cyl(.02, .02, .05, 14), STEEL, [X0 + .28, fl + .85, zAft - .06], [H, 0, 0]);
   }
   // glareshield with autopilot panel
-  const gw = z => Math.min(1.5, halfAt(m, -.3 + e.y, e.z - z) - .1), hood = []; for (let i = 0; i <= 10; i++) { const z = lerp(-.62, -1.5, i / 10), h = gw(z); hood.push(Array.from({ length: 25 }, (_, j) => { const u = j / 12 - 1; return [X0 + u * h, -.235 - .05 * Math.abs(u) ** 4 - .05 * i / 10, z]; })); }
+  const gw = z => Math.min(1.5, halfAt(m, -.3 + e.y, e.z - z) - .1), hood = []; for (let i = 0; i <= 10; i++) { const z = lerp(-.72, -1.5, i / 10), h = gw(z); hood.push(Array.from({ length: 25 }, (_, j) => { const u = j / 12 - 1; return [X0 + u * h, -.235 - .05 * Math.abs(u) ** 4 - .165 * i / 10, z]; })); }
   K.add('fabric', grid(hood, true), L.hood); K.add('fabric', grid(hood.map(r => r.map(([x, y, z]) => [x, y - .03, z]))), '#0c0d0e'); K.tube('fabric', L.hood, hood[0].map(([x, y, z]) => [x, y - .014, z]), .016, 60, 8);
   const row = (list, cols, w, h) => D => { D.fill(L.panelPaint); D.wear(); D.frame('rgba(0,0,0,.5)', -w / 2 + .002, .002, w - .004, h - .004); list.forEach(([, l], i) => D.text(l, (i % cols - (cols - 1) / 2) * (w / cols), (i / cols | 0) * (h / Math.ceil(list.length / cols)) + .011, .0062)); };
   const bank = (p, r, w, h, cols, list) => K.at(p, r, () => { K.add('matte', box(w + .008, h + .008, .04, .004), DK, [0, -h / 2, -.0215]); K.at([0, -h / 2, .001], null, () => P.add(K, w, h, row(list, cols, w, h))); const rh = h / Math.ceil(list.length / cols); list.forEach(([k], i) => CTL[k](K, (i % cols - (cols - 1) / 2) * (w / cols), -((i / cols | 0) * rh + rh * .62), i)); });
-  bank([X0, -.262, -.6], [-.12, 0, 0], .62, .085, 11, ['r CRS 1', 't F/D', 'k SPD', 'b N1', 'k HDG', 'b LNAV', 'b APP', 'k ALT', 'k V/S', 't F/D', 'r CRS 2'].map(s => [s[0], s.slice(2)]));
+  bank([X0, -.252, -.742], [-.12, 0, 0], .62, .07, 11, ['r CRS 1', 't F/D', 'k SPD', 'b N1', 'k HDG', 'b LNAV', 'b APP', 'k ALT', 'k V/S', 't F/D', 'r CRS 2'].map(s => [s[0], s.slice(2)]));
   // main instrument panel
-  const Wp = 2 * Math.min(1.35, halfAt(m, -.5 + e.y, e.z + .8) - .12), hP = .42; K.at([X0, -.275, -.8], [-.2, 0, 0], () => {
+  const Wp = 2 * Math.min(1.35, halfAt(m, -.5 + e.y, e.z + .8) - .12), hP = .42; K.at([X0, -.3, -.8], [-.2, 0, 0], () => {
     K.add('matte', box(Wp, hP, .03, .006), L.panelPaint, [0, -hP / 2, -.0165]); K.at([0, -hP / 2, 0], null, () => P.add(K, Wp, hP, D => { D.fill(L.panelPaint); D.wear(); for (let i = 0; i < 12; i++) for (const v of [.012, hP - .012]) D.dot('#14171a', (i - 5.5) * Wp / 12, v, .0035); D.text('CAPT', -.55, .012, .007); D.text('F/O', .55, .012, .007); D.text('LDG GEAR', .25, .318, .006); }));
     for (const s of [-1, 1]) for (const [k, x] of [['pfd', .66], ['nd', .43]]) { const X = s * x; bezel(K, X, -.165, .185, .215, 4); K.at([X, -.165, .005], null, () => screens.push({ kind: k, w: .185, h: .215, m: K.m.clone() })); }
     for (const [k, x] of [['eicas', -.11], ['fcs', .11]]) { bezel(K, x, -.165, .185, .215, 4); K.at([x, -.165, .005], null, () => screens.push({ kind: k, w: .185, h: .215, m: K.m.clone() })); }
     for (const [k, x] of [['adi', -.27], ['alt', -.27 + 0], ['asi', .27]]) { const v = k === 'alt' ? .18 : .09; K.add('matte', ring(.034, .0035), BLK, [x, -v, .003], [0, 0, 0], [1, 1, 1.6]); K.at([x, -v, .0035], null, () => screens.push({ kind: k, w: .064, h: .064, round: true, m: K.m.clone() })); }
-    gearHandle(K, .27, -.2); K.at([.31, -.19, .004], null, () => screens.push({ kind: 'gearlt', w: .03, h: .03, m: K.m.clone() })); for (const x of [-.8, .8]) for (const v of [.1, .17, .24]) CTL.r(K, x, -v);
+    gearHandle(K, .27, -.2); K.at([.31, -.19, .004], null, () => screens.push({ kind: 'gearlt', w: .03, h: .03, m: K.m.clone() })); for (const s of [-1, 1]) { for (const v of [.1, .17, .24]) CTL.r(K, s * .805, -v); bezel(K, s * .95, -.165, .17, .215, 0); K.at([s * .95, -.165, .005], null, () => screens.push({ kind: 'cdu', w: .17, h: .215, m: K.m.clone() })); }
   });
   // centre pedestal: two CDUs, four power levers, flap lever, trim wheels
   K.add('matte', box(.44, .48, 1.0, .015), L.paint, [X0, fl + .24, .02]); const pt = fl + .485;
@@ -257,15 +257,15 @@ function flightDeck(type, L, lite) {
   for (const s of [-1, 1]) { K.add('gloss', cyl(.1, .1, .022, 36), BLK, [X0 + s * .2, pt, -.14], [0, 0, H]); K.add('matte', box(.023, .012, .03, .002), WHT, [X0 + s * .2, pt + .095, -.14]); } K.rod('metal', STEEL, [X0 + .165, pt, .02], [X0 + .165, pt + .09, -.02], .006); K.add('gloss', box(.045, .014, .03, .005), WHT, [X0 + .165, pt + .1, -.024]);
   bank([X0, pt + .002, .04], [-H, 0, 0], .4, .44, 6, ['k VHF 1', 'k VHF 2', 'k HF', 't SEL', 'r XPDR', 'k CODE', 't ADF', 'k NAV 1', 'k NAV 2', 'k ICS', 't PA', 'r MODE', 'b CARGO', 'g RAMP', 'g JETT', 't LIGHT', 'k DOME', 'k PNL', 't TEST', 'b A/P', 'b TRIM', 'g PARK', 'k RUD', 'k AIL'].map(s => [s[0], s.slice(2)]));
   // overhead panel
-  bank([X0, .78, -.42], [Math.PI * .5 + .32, 0, 0], .74, .62, 10, [...'BATT,GEN 1,GEN 2,GEN 3,GEN 4,APU,EXT PWR,BUS TIE,INV 1,INV 2,PUMP 1,PUMP 2,PUMP 3,PUMP 4,XFEED,DUMP,TANK L,TANK R,CTR,QTY,START 1,START 2,START 3,START 4,IGN,FIRE 1,FIRE 2,FIRE 3,FIRE 4,TEST,BLEED L,BLEED R,PACK 1,PACK 2,TEMP,PRESS,WING AI,ENG AI,W/SHLD L,W/SHLD R,LDG L,LDG R,TAXI,STROBE,NAV,BEACON,SEATBELT,DOME,ELT,WIPER'.split(',')].map((l, i) => [/FIRE|DUMP|ELT/.test(l) ? 'g' : /TEMP|QTY|WIPER|DOME|IGN/.test(l) ? 'r' : i % 7 === 6 ? 'b' : 't', l]));
-  K.add('matte', box(.8, .06, .74, .02), L.paint, [X0, .835, -.11], [.32, 0, 0]);
+  bank([X0, .83, .32], [H - .3, 0, 0], .74, .62, 10, [...'BATT,GEN 1,GEN 2,GEN 3,GEN 4,APU,EXT PWR,BUS TIE,INV 1,INV 2,PUMP 1,PUMP 2,PUMP 3,PUMP 4,XFEED,DUMP,TANK L,TANK R,CTR,QTY,START 1,START 2,START 3,START 4,IGN,FIRE 1,FIRE 2,FIRE 3,FIRE 4,TEST,BLEED L,BLEED R,PACK 1,PACK 2,TEMP,PRESS,WING AI,ENG AI,W/SHLD L,W/SHLD R,LDG L,LDG R,TAXI,STROBE,NAV,BEACON,SEATBELT,DOME,ELT,WIPER'.split(',')].map((l, i) => [/FIRE|DUMP|ELT/.test(l) ? 'g' : /TEMP|QTY|WIPER|DOME|IGN/.test(l) ? 'r' : i % 7 === 6 ? 'b' : 't', l]));
+  K.add('matte', box(.8, .1, .68, .02), L.paint, [X0, .83, .04], [-.3, 0, 0]);
   // crew stations: seats, yokes on columns, HUD combiners, side panels, pedals
   St.ao = false; St.origin = [0, 0, 0]; St.yokes = [0, 2 * X0];
   for (const cx of [0, 2 * X0]) {
     K.at([cx, 0, 0], null, () => {
       seat(K, { kind: 'crew', recline: .16, handle: 'none', cushion: L.cushion }); for (const s of [1, -1]) K.add('fabric', box(.055, .04, .32, .014), '#2a2e30', [s * .27, -.6, -.02]); K.add('metal', cyl(.07, .12, .24, 20), '#51585a', [0, -1.02, -.08]);
       K.rod('metal', '#4b5255', [0, fl, -.6], [0, -.55, -.5], .026); for (const s of [1, -1]) { K.add('metal', box(.09, .12, .016, .004), '#565e60', [s * .13, -.98, -.88], [-.5, 0, 0]); K.rod('metal', '#4e5557', [s * .13, -.75, -1.0], [s * .13, -.97, -.9], .01); }
-      K.rod('gloss', BLK, [-.13, .3, -.45], [-.13, .145, -.55], .007); K.rod('gloss', BLK, [.13, .3, -.45], [.13, .145, -.55], .007); K.add('matte', box(.3, .07, .2, .02), '#2a2e30', [0, .33, -.4]); combiner(K, { w: .25, h: .24, style: 'posts' }, .14, -.56, -1);
+      K.rod('gloss', BLK, [-.13, .3, -.45], [-.137, .135, -.46], .007); K.rod('gloss', BLK, [.13, .3, -.45], [.137, .135, -.46], .007); K.add('matte', box(.3, .07, .2, .02), '#2a2e30', [0, .33, -.4]); combiner(K, { w: .27, h: .32, style: 'posts' }, .135, -.46, -1);
     });
     const out = cx ? 1 : -1; bank([cx + out * .5, -.52, -.52], [-H, 0, out * .1], .2, .4, 3, ['k OXY', 'k INTPH', 't MASK', 'k MAP LT', 'r AUDIO', 't STBY', 'k CDU', 't HTR', 'r TILLER'].map(s => [s[0], s.slice(2)]));
   }
