@@ -1,0 +1,19 @@
+<!doctype html><html><body style="margin:0;background:#9aa8b0"><canvas id="c" style="width:100vw;height:100vh;display:block"></canvas>
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { TYPES, defaultsFor } from '../src/core/aircraft.js';
+import { buildModel } from '../src/render/models.js';
+const q = new URLSearchParams(location.search), view = q.get('view') || 'oblique', only = q.get('only');
+const r = new THREE.WebGLRenderer({ canvas: c, antialias: true }); r.setSize(innerWidth, innerHeight); r.toneMapping = THREE.ACESFilmicToneMapping;
+const s = new THREE.Scene(); s.background = new THREE.Color(0x9aa8b0); s.environment = new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(), .04).texture;
+s.add(new THREE.HemisphereLight(0xffffff, 0x445055, 1.2)); const d = new THREE.DirectionalLight(0xffffff, 2.5); d.position.set(30, 60, 40); s.add(d);
+const list = only ? TYPES.filter(t => only.split(',').includes(t.id)) : TYPES.filter(t => t.group === 'Fighters');
+list.forEach((t, i) => { const m = buildModel(t, defaultsFor(t)); const cols = Math.min(3, list.length);
+  m.group.position.set((i % cols - (cols - 1) / 2) * 26, m.rideH, -Math.floor(i / cols) * 30); s.add(m.group); window.done = true; });
+const cam = new THREE.PerspectiveCamera(30, innerWidth / innerHeight, .1, 2000);
+const P = { top: [0, 140, -14.9], side: [140, 2, -15], front: [0, 3, -160], oblique: [55, 38, 50], rear: [-40, 25, -90] }[view];
+cam.position.set(...P); cam.lookAt(0, 0, -15); if (view === 'top') cam.up.set(0, 0, -1), cam.lookAt(0, 0, -15);
+if (only && list.length === 1) { const k = list[0].length * 1.6; cam.position.set(P[0] / 140 * 3 * k + (view==='oblique'? -k*1.2:0), Math.max(1.5, P[1] / 140 * 3 * k), P[2] / 140 * 3 * k + 0); cam.lookAt(0, 1, 0); }
+r.render(s, cam);
+</script></body></html>

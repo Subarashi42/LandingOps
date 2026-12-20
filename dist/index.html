@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Landing Ops</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='1' y='1' width='14' height='14' rx='3.5' fill='%2305090b' stroke='%234fd8e6' stroke-width='1.5'/%3E%3Crect x='5' y='5' width='6' height='6' rx='1' fill='%234fd8e6'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+  <script type="module" crossorigin src="./assets/index-w66c2M0g.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-CQqx-ADy.css">
+</head>
+<body>
+<canvas id="gl" aria-label="3D view"></canvas>
+<canvas id="hud2d" aria-hidden="true"></canvas>
+<section id="pip" aria-label="Cockpit viewport" hidden>
+  <header><span class="pip-t">Cockpit</span><span id="pipName" class="pip-n"></span>
+    <button id="pipExpand" class="mini" title="Full-screen cockpit (F)" aria-label="Open cockpit full screen"><svg viewBox="0 0 16 16"><path d="M9.5 2.5h4v4M6.5 13.5h-4v-4M13.5 2.5 9 7M2.5 13.5 7 9"/></svg></button>
+    <button id="pipClose" class="mini" title="Hide cockpit viewport (C)" aria-label="Hide cockpit viewport"><svg viewBox="0 0 16 16"><path d="m4 4 8 8M12 4l-8 8"/></svg></button></header>
+  <div id="pipView" title="Drag to look around, double-click for full screen"><canvas id="pipHud" aria-hidden="true"></canvas></div>
+</section>
+<div id="app">
+  <header id="top" class="glass">
+    <div class="brand"><span class="logo" aria-hidden="true"></span><b>Landing Ops</b><small>v0.7</small></div>
+    <div class="seg" role="group" aria-label="Mode"><button id="modeSim" class="on">Landing sim</button><button id="modeLab">Flow lab</button></div>
+    <div class="status sim-only"><span id="chipVerdict" class="chip"></span><span id="chipMode" class="chip"></span><span id="chipType" class="chip plain"></span></div>
+    <div class="status lab-only"><span class="chip plain" id="chipLab"></span></div>
+    <div class="tools">
+      <button id="pipTog" class="tog sim-only" title="Show the cockpit viewport (C)">Cockpit</button>
+      <button id="flw" class="tog sim-only" title="Show live airflow around the aircraft (A)">Airflow</button>
+      <button id="ovl" class="tog on sim-only" title="Show analysis overlays (O)">Overlays</button>
+      <button id="pnl" class="tog on" title="Show side panels (H)">Panels</button>
+      <label class="sel">Quality <select id="quality"><option>HIGH</option><option>MED</option><option>LOW</option></select></label>
+      <span id="fps" class="mono"></span>
+    </div>
+  </header>
+
+  <nav id="povbar" class="seg glass sim-only" aria-label="Camera views"></nav>
+  <div id="ckbar" class="glass"><span><b id="ckName"></b> cockpit</span><i>Drag to look around, scroll to zoom</i><button id="ckCentre">Centre view</button><button id="ckExit">Exit cockpit <kbd>Esc</kbd></button></div>
+
+  <aside id="left" class="panel glass">
+    <section><h3>Aircraft</h3><div id="fleet"></div><p id="specs" class="specs"></p></section>
+    <section class="sim-only"><h3>Landing site</h3>
+      <div class="seg full" role="group" aria-label="Landing site"><button id="siteHangar" class="on">Hangar bay</button><button id="siteRunway">Airfield runway</button></div></section>
+    <section class="sim-only"><h3>Scenario</h3><div id="presets" class="pills"></div></section>
+    <section class="sim-only"><h3>Aircraft condition</h3><div id="ctlAc"></div></section>
+    <section class="sim-only site-hangar"><h3>Hangar bay</h3><div id="ctlHg"></div></section>
+    <section class="sim-only site-runway"><h3>Runway and wind</h3><div id="ctlRw"></div></section>
+    <section class="lab-only"><h3>Flight condition</h3><div id="flowctl"></div></section>
+    <section class="lab-only"><h3>Show</h3><div id="labtog" class="pills"></div></section>
+    <p class="disclaimer">Simulation only. Simplified physics with approximate public aircraft figures; not for real operations.</p>
+  </aside>
+
+  <aside id="right" class="panel glass">
+    <div class="sim-only">
+      <section class="verdict" id="verdict" data-v="">
+        <div class="ringwrap"><svg id="ring" viewBox="0 0 120 120" aria-hidden="true"><circle class="trk" cx="60" cy="60" r="52"/><circle class="val" id="ringVal" cx="60" cy="60" r="52"/></svg>
+          <div class="vtxt"><b id="vScore">0</b><span>Score</span></div></div>
+        <div class="vside"><b id="vText">-</b><span id="vSub"></span></div>
+      </section>
+      <section><h3>Recommendation</h3><div id="metrics" class="metrics"></div></section>
+      <section><h3>Clearance margins</h3><div id="margins"></div></section>
+      <section><h3>Hazards</h3><ul id="hazards"></ul></section>
+      <section><h3>Plan view</h3><canvas id="map"></canvas></section>
+    </div>
+    <div class="lab-only">
+      <section><h3>Aerodynamics</h3><div id="aero" class="kvs"></div></section>
+      <section><h3>Why the cloud forms</h3><div id="chain"></div></section>
+      <section><h3>Speed scale</h3><canvas id="legend"></canvas></section>
+      <p class="note">Potential-flow model built from this aircraft's geometry, not CFD. Streamlines start on the surfaces they follow and are never allowed through the airframe; past the stall the flow over the wing separates.</p>
+    </div>
+  </aside>
+
+  <div id="hud" class="sim-only" aria-live="off">
+    <div class="tile glass"><small>Phase</small><b id="hPhase">-</b></div>
+    <div class="tile glass"><small>Airspeed</small><b id="hIas">0</b><i>kt</i></div>
+    <div class="tile glass"><small>Altitude</small><b id="hAlt">0</b><i>m</i></div>
+    <div class="tile glass"><small>Vertical speed</small><b id="hVs">0</b><i>m/s</i></div>
+    <div class="tile glass"><small id="hRearL">To rear wall</small><b id="hRear">0</b><i>m</i></div>
+  </div>
+
+  <footer id="bottom" class="glass sim-only">
+    <button id="play" class="icon" aria-label="Pause"><svg viewBox="0 0 16 16"><path id="playIcon" d="M4 3h3v10H4zM9 3h3v10H9z"/></svg></button>
+    <button id="restart" class="icon" aria-label="Restart"><svg viewBox="0 0 16 16"><path d="M3 3h2v10H3zM13 3v10L6 8z"/></svg></button>
+    <div class="tl"><canvas id="prof"></canvas><input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Timeline"></div>
+    <span id="tcode" class="mono">0.0 / 0.0 s</span>
+    <select id="speed" aria-label="Playback speed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
+  </footer>
+  <div id="loading" class="glass">Building scene…</div>
+</div>
+</body>
+</html>
