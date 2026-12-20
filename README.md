@@ -1,8 +1,8 @@
-# Landing Ops v0.6
+# Landing Ops v0.7
 
 Browser landing simulator for damaged aircraft, with an aerodynamics lab. Five real fighters plus three
 concept aircraft, a night hangar bay and a daylight military airfield, a landing analyzer with simplified
-but real flight physics, a predicted landing path, six camera views with a per-aircraft cockpit HUD, and a
+but real flight physics, a predicted landing path, six camera views, a modelled 3D cockpit for every aircraft with a live picture-in-picture view, and a
 flow lab whose streamlines follow each aircraft's actual geometry.
 Simulation only: simplified physics with approximate public aircraft figures.
 
@@ -10,11 +10,47 @@ Simulation only: simplified physics with approximate public aircraft figures.
 ```bash
 npm install
 npm run dev      # http://localhost:5173  (tools/models.html shows every model side by side)
-npm test         # 44 tests: physics, runway rules, aircraft geometry, flow field (no browser needed)
+npm test         # 57 tests: physics, runway rules, ground contact, cockpits, flow field (no browser needed)
 npm run build    # static build in dist/
 ```
 
-## What is new in 0.6 (airfield polish and fix pass)
+## What is new in 0.7 (cockpit and ground-contact pass)
+### 3D cockpits
+- A modelled interior for each of the eight aircraft, built procedurally from its own layout
+  (`src/render/cockpit/layouts.js`): the F-15C's round gauges, the F-16C's reclined seat, side stick and ICP,
+  the F/A-18E and F-22A glass panels, the F-35A panoramic display, and the concepts' own designs, including the
+  C-4 two-crew flight deck with yokes, pedestal, overhead panel and side windows. Displays are live, drawn about
+  12 times a second from the simulation; panel legends light up at night.
+- The canopy is real geometry cut into the fuselage, with frame, bows, sill and glass, and the pilot figure is
+  seen only from outside. The HUD symbology sits on each aircraft's combiner glass.
+- **Cockpit viewport**: a picture-in-picture window renders the interior and the outside world live alongside the
+  main camera, using the same renderer, scene and shadow maps (two passes, no second renderer). Drag inside it to
+  look around, double-click or ⤢ for full screen, × or C to hide. Full-screen cockpit hides the panels and
+  restores them on exit (F or Esc).
+- Camera changes ease over 0.85 s relative to the moving aircraft (an instant cut for long jumps or with
+  reduced motion).
+
+### Ground contact
+- `src/core/ground.js` places the aircraft from its actual tyre contact points (articulated struts, sag and
+  tyre radius) instead of a fixed ride height, so no tyre or tail enters the ground at any pitch or bank and
+  none floats. Belly landings rest on the lowest airframe point.
+- The trajectory limits pitch to the tail-strike angle, levels the wings before touchdown and keeps attitude,
+  height and speed continuous through touchdown and derotation. Gear wheelbases match the real aircraft.
+
+### UI
+- Cockpit toggle in the header, a cockpit bar (aircraft, Centre view, Exit cockpit) in full-screen cockpit,
+  compact stat tiles while inside, and a condensed HUD in the viewport so it stays legible at that size.
+- Layout checked at 1440, 1280, 1060, 820 and 390 px wide: the aircraft chip gives way to the toggles below
+  1380 px, and on narrow screens the viewport and cockpit bar pin to the corner of the picture.
+
+### Fixes
+- Aircraft no longer clip through the runway or hangar floor at touchdown, in the flare or on belly landings.
+- Fuselage lettering on the left side was mirrored; it now reads correctly from both sides.
+- The predicted-path tubes and drop lines are no longer drawn through the cockpit view (the floor ribbon
+  still guides it), and the stop-point ghost fades out as the aircraft arrives so it no longer tints it.
+- The nose-gear taxi light and the C-4's HUD glass no longer bloom over the panel in the night hangar.
+
+## What was new in 0.6 (airfield polish and fix pass)
 ### Airfield environment
 - **Terrain**: graded base with drainage swales and culverts, rolling countryside with hedgerow-bounded fields,
   woods, farmsteads, a village, a highway and a power line; mown-grass stripes and world-space tone variation
@@ -99,16 +135,22 @@ A test checks length, span and height against the published figures (within 3%).
   speed/altitude boxes, heading tape, AoA bracket centred on that aircraft's approach AoA, PAPI readout.
 - Instrument panel textures by generation: analog F-15C, hybrid F-16C, glass F/A-18E and F-22A, panoramic F-35A.
 
+## Deploy
+`npm run build` writes a static site to `dist/` with relative paths (`base: './'` in `vite.config.js`), so it can
+be served from any folder. On Netlify: build command `npm run build`, publish directory `dist`.
+
 ## Controls
-Keys 1–6 camera views, Space play/pause, O overlays, H panels, A live airflow. Drag/scroll to orbit and zoom.
+Keys 1–6 camera views, Space play/pause, O overlays, H panels, A live airflow, C cockpit viewport, F full-screen
+cockpit (F or Esc to leave). Drag/scroll to orbit and zoom; in the cockpit, drag to look around.
 
 ## Layout
 ```
-src/core/      aircraft.js analyzer.js trajectory.js flow.js flowjob.js   (pure, tested)
-src/render/    models.js hangar.js airfield.js cameras.js flowviz.js flowclient.js hud.js fx.js textures.js
+src/core/      aircraft.js analyzer.js trajectory.js ground.js flow.js flowjob.js   (pure, tested)
+src/render/    models.js hangar.js airfield.js cameras.js view.js flowviz.js flowclient.js hud.js fx.js textures.js
+src/render/cockpit/  layouts.js (per-aircraft data) interior.js shell.js kit.js displays.js index.js
 src/ui/ui.js   controls, fleet, report, plan map, timeline, flow readouts
 src/main.js    state, sites, lighting, render loop
 src/flow.worker.js
-test/          core, runway, flow
+test/          core, runway, ground, cockpit, flow
 tools/models.html  model viewer
 ```
